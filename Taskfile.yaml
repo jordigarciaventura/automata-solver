@@ -2,7 +2,6 @@ version: '3'
 
 vars:
   S3_BUCKET: jordigarciaventura-automata-solver
-  CLOUDFRONT_DISTRIBUTION_ID: E1CHR585LVJBS3
 
 tasks:
   default:
@@ -26,7 +25,7 @@ tasks:
     desc: Build static files from ./src/ to ./dist/.
     cmds:
     - task: install
-    - VITE_BASE_URL=/automata-solver/ pnpm build
+    - VITE_BASE_URL=/ pnpm build
     silent: true
 
   deploy:
@@ -38,6 +37,9 @@ tasks:
 
   invalidate:
     desc: Invalidate all CloudFront cache entries so visitors receive the latest files.
+    vars:
+      CLOUDFRONT_DISTRIBUTION_ID:
+        sh: aws cloudfront list-distributions --query "DistributionList.Items[?Aliases.Items[?@=='automata-solver.jordigarciaventura.com']].Id | [0]" --output text
     cmds:
     - >-
       aws cloudfront create-invalidation --distribution-id {{.CLOUDFRONT_DISTRIBUTION_ID}} --paths "/*"
